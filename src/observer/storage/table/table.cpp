@@ -180,36 +180,30 @@ RC Table::drop(const char *base_dir)
     LOG_ERROR("Failed to sync table before drop. table name=%s", name());
     return rc;
   }
+  PersistHandler persist_handler;
   // 删除表元数据文件
   string meta_file = table_meta_file(base_dir, table_meta_.name());
-  if (remove(meta_file.c_str()) != 0) {
+  rc = persist_handler.remove_file(meta_file.c_str());
+  if (rc != RC::SUCCESS) {
     LOG_ERROR("Failed to remove meta file %s, errmsg=%s", meta_file.c_str(), strerror(errno));
-    rc = RC::FILE_REMOVE;
+    return rc;
   }
   // 删除表数据文件
   string data_file = table_data_file(base_dir, table_meta_.name());
-  if (remove(data_file.c_str()) != 0) {
+  rc = persist_handler.remove_file(data_file.c_str());
+  if (rc != RC::SUCCESS) {
     LOG_ERROR("Failed to remove data file %s, errmsg=%s", data_file.c_str(), strerror(errno));
-    rc = RC:: FILE_REMOVE;
+    return rc;
   }
   // 删除所有索引文件
   for (int i = 0; i < table_meta_.index_num(); i++) {
-    // 判断是否存在该索引
-    if(indexes_.size() <= i || indexes_[i] == nullptr) {
-      LOG_WARN("Index %d not exist in memory, skip drop index file.", i);
-      continue;
-    }
-    // 关闭索引
-    ((BplusTreeIndex*)indexes_[i])->close();
-    delete indexes_[i];
-    indexes_[i] = nullptr;
-
-    // 删除索引文件
     const IndexMeta *index_meta = table_meta_.index(i);
     string           index_file = table_index_file(base_dir, name(), index_meta->name());
-    if (remove(index_file.c_str()) != 0) {
+
+    rc = persist_handler.remove_file(index_file.c_str());
+    if (rc != RC::SUCCESS) {
       LOG_ERROR("Failed to remove index file %s, errmsg=%s", index_file.c_str(), strerror(errno));
-      rc = RC:: FILE_REMOVE;
+      return rc;  
     }
   }
 

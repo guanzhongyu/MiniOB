@@ -142,7 +142,7 @@ private:
   TableMeta table_meta_;
   // DiskBufferPool    *data_buffer_pool_ = nullptr;  /// 数据文件关联的buffer pool
   // RecordFileHandler *record_handler_   = nullptr;  /// 记录操作
-  vector<Index *>    indexes_;  // 表中的索引
+  // vector<Index *>    indexes_;  // 表中的索引
   unique_ptr<TableEngine> engine_      = nullptr;
   LobFileHandler         *lob_handler_ = nullptr;
 };
