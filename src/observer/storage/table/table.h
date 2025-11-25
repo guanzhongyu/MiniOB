@@ -70,6 +70,12 @@ public:
   RC open(Db *db, const char *meta_file, const char *base_dir);
 
   /**
+   * 删除表，删除表相关的所有文件
+   * @param base_dir 表数据存放的路径
+   */
+  RC drop(const char *base_dir);
+
+  /**
    * @brief 根据给定的字段生成一个记录/行
    * @details 通常是由用户传过来的字段，按照schema信息组装成一个record。
    * @param value_num 字段的个数
@@ -136,7 +142,7 @@ private:
   TableMeta table_meta_;
   // DiskBufferPool    *data_buffer_pool_ = nullptr;  /// 数据文件关联的buffer pool
   // RecordFileHandler *record_handler_   = nullptr;  /// 记录操作
-  // vector<Index *>    indexes_;
+  vector<Index *>    indexes_;  // 表中的索引
   unique_ptr<TableEngine> engine_      = nullptr;
   LobFileHandler         *lob_handler_ = nullptr;
 };

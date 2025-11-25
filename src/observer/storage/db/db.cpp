@@ -176,6 +176,44 @@ RC Db::create_table(const char *table_name, span<const AttrInfoSqlNode> attribut
   return RC::SUCCESS;
 }
 
+RC Db::drop_table(const char *table_name){
+
+  // 检查表名是否有效
+  if(table_name == nullptr || strlen(table_name) == 0){
+    LOG_WARN("Invalid table name to drop.table name is null or empty.");
+    return RC::INVALID_ARGUMENT;
+  }
+
+  // 查找表对象 (opened_tables_是哈希表,table_name映射到Table对象)
+  auto it = opened_tables_.find(table_name);
+  if (it == opened_tables_.end()) {
+    LOG_WARN("Table %s does not exist.", table_name);
+    return RC::SCHEMA_TABLE_NOT_EXIST;
+  }
+
+  Table *table = it->second;
+
+  // 调用表的drop方法，释放资源
+ RC drop_rc = table->drop(path_.c_str());
+  if (drop_rc != RC::SUCCESS) {
+    LOG_ERROR("Failed to drop table files. table name=%s, rc=%d:%s", table_name, drop_rc, strrc(drop_rc));
+    return drop_rc;
+  }
+
+  // 同步元数据
+  RC rc = sync();
+  if (rc != RC::SUCCESS) {
+    LOG_ERROR("Failed to sync db after drop table. table name=%s, rc=%d:%s", table_name, rc, strrc(rc));
+    return rc;
+  }
+
+  opened_tables_.erase(table_name);
+  delete table;
+
+  LOG_INFO("Drop table success. table name=%s", table_name);
+  return rc;
+}
+
 Table *Db::find_table(const char *table_name) const
 {
   unordered_map<string, Table *>::const_iterator iter = opened_tables_.find(table_name);
