@@ -53,7 +53,6 @@ RC InsertPhysicalOperator::open(Trx *trx)
       return rc;
     }
     rc = trx->insert_record(table_, record);
-    records.emplace_back(record);
     // 没插入成功，回滚之前插入的记录
     if (rc != RC::SUCCESS) {
       LOG_WARN("failed to insert record by transaction. rc=%s", strrc(rc));
@@ -65,6 +64,7 @@ RC InsertPhysicalOperator::open(Trx *trx)
       }
       return rc;
     }
+    records.emplace_back(record);
   }
   return RC::SUCCESS;
 }
