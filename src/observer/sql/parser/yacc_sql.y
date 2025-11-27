@@ -137,6 +137,9 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
   char *                                     cstring;
   int                                        number;
   float                                      floats;
+  // added for insert
+  RawTuple *                                    raw_tuple;
+  vector<RawTuple> *                            raw_tuple_list;
 }
 
 %destructor { delete $$; } <condition>
@@ -150,6 +153,9 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
 // %destructor { delete $$; } <rel_attr_list>
 %destructor { delete $$; } <relation_list>
 %destructor { delete $$; } <key_list>
+// added for insert
+%destructor { delete $$; } <raw_tuple>
+%destructor { delete $$; } <raw_tuple_list>
 
 %token <number> NUMBER
 %token <floats> FLOAT
@@ -204,6 +210,9 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
 %type <sql_node>            command_wrapper
 // commands should be a list but I use a single command instead
 %type <sql_node>            commands
+// added for insert
+%type <raw_tuple>               raw_tuple
+%type <raw_tuple_list>          raw_tuple_list
 
 %left '+' '-'
 %left '*' '/'
@@ -410,12 +419,40 @@ attr_list:
     ;
 
 insert_stmt:        /*insert   语句的语法解析树*/
-    INSERT INTO ID VALUES LBRACE value_list RBRACE 
+    //INSERT INTO ID VALUES LBRACE value_list RBRACE 
+    //{
+    //  $$ = new ParsedSqlNode(SCF_INSERT);
+    //  $$->insertion.relation_name = $3;
+    //  $$->insertion.values.swap(*$6);
+    //  delete $6;
+    //}
+    //;
+    INSERT INTO ID VALUES raw_tuple_list
     {
       $$ = new ParsedSqlNode(SCF_INSERT);
       $$->insertion.relation_name = $3;
-      $$->insertion.values.swap(*$6);
-      delete $6;
+      $$->insertion.tuples.swap(*$5);
+      delete $5;
+    }
+    ;
+
+raw_tuple_list:
+    raw_tuple
+    {
+      $$ = new vector<RawTuple>;
+      $$->emplace_back(*$1);
+      delete $1;
+    }
+    | raw_tuple_list COMMA raw_tuple {
+      $$ = $1;
+      $$->emplace_back(*$3);
+      delete $3;
+    }
+    ;
+raw_tuple:
+    LBRACE value_list RBRACE
+    {
+      $$ = $2;
     }
     ;
 

@@ -245,8 +245,9 @@ RC PhysicalPlanGenerator::create_plan(ProjectLogicalOperator &project_oper, uniq
 RC PhysicalPlanGenerator::create_plan(InsertLogicalOperator &insert_oper, unique_ptr<PhysicalOperator> &oper, Session* session)
 {
   Table                  *table           = insert_oper.table();
-  vector<Value>          &values          = insert_oper.values();
-  InsertPhysicalOperator *insert_phy_oper = new InsertPhysicalOperator(table, std::move(values));
+  // vector<Value>          &values          = insert_oper.values();
+  vector<RawTuple>       &tuples          = insert_oper.tuples();
+  InsertPhysicalOperator *insert_phy_oper = new InsertPhysicalOperator(table, std::move(tuples));
   oper.reset(insert_phy_oper);
   return RC::SUCCESS;
 }

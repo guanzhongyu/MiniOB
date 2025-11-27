@@ -19,24 +19,54 @@ See the Mulan PSL v2 for more details. */
 
 using namespace std;
 
-InsertPhysicalOperator::InsertPhysicalOperator(Table *table, vector<Value> &&values)
-    : table_(table), values_(std::move(values))
+InsertPhysicalOperator::InsertPhysicalOperator(Table *table, vector<RawTuple> &&tuples)
+    : table_(table), tuples_(std::move(tuples))
 {}
 
 RC InsertPhysicalOperator::open(Trx *trx)
 {
-  Record record;
-  RC     rc = table_->make_record(static_cast<int>(values_.size()), values_.data(), record);
-  if (rc != RC::SUCCESS) {
-    LOG_WARN("failed to make record. rc=%s", strrc(rc));
-    return rc;
-  }
+  // Record record;
+  // RC     rc = table_->make_record(static_cast<int>(values_.size()), values_.data(), record);
+  // if (rc != RC::SUCCESS) {
+  //   LOG_WARN("failed to make record. rc=%s", strrc(rc));
+  //   return rc;
+  // }
 
-  rc = trx->insert_record(table_, record);
-  if (rc != RC::SUCCESS) {
-    LOG_WARN("failed to insert record by transaction. rc=%s", strrc(rc));
+  // rc = trx->insert_record(table_, record);
+  // if (rc != RC::SUCCESS) {
+  //   LOG_WARN("failed to insert record by transaction. rc=%s", strrc(rc));
+  // }
+  // return rc;
+  vector<Record> records; // 记录已插入的记录，方便出错时回滚
+  for (const auto &tuple : tuples_) {
+    Record record;
+    RC     rc = table_->make_record(static_cast<int>(tuple.size()), tuple.data(), record);
+    // 没有成功生成record，回滚之前插入的记录
+    if (rc != RC::SUCCESS) {
+      LOG_WARN("failed to make record. rc=%s", strrc(rc));
+      for(auto &rec : records) {
+        RC del_rc = trx->delete_record(table_, rec);
+        if (del_rc != RC::SUCCESS) {
+          LOG_ERROR("failed to rollback inserted record. rc=%s", strrc(del_rc));
+        }
+      }
+      return rc;
+    }
+    rc = trx->insert_record(table_, record);
+    records.emplace_back(record);
+    // 没插入成功，回滚之前插入的记录
+    if (rc != RC::SUCCESS) {
+      LOG_WARN("failed to insert record by transaction. rc=%s", strrc(rc));
+      for(auto &rec : records) {
+        RC del_rc = trx->delete_record(table_, rec);
+        if (del_rc != RC::SUCCESS) {
+          LOG_ERROR("failed to rollback inserted record. rc=%s", strrc(del_rc));
+        }
+      }
+      return rc;
+    }
   }
-  return rc;
+  return RC::SUCCESS;
 }
 
 RC InsertPhysicalOperator::next() { return RC::RECORD_EOF; }

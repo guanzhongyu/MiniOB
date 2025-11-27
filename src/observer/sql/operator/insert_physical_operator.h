@@ -26,7 +26,7 @@ class InsertStmt;
 class InsertPhysicalOperator : public PhysicalOperator
 {
 public:
-  InsertPhysicalOperator(Table *table, vector<Value> &&values);
+  InsertPhysicalOperator(Table *table, vector<RawTuple> &&tuples);
 
   virtual ~InsertPhysicalOperator() = default;
 
@@ -42,5 +42,6 @@ public:
 
 private:
   Table        *table_ = nullptr;
-  vector<Value> values_;
+  //vector<Value> values_;
+  vector<RawTuple> tuples_;
 };

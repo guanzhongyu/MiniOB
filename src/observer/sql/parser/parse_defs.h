@@ -103,6 +103,8 @@ struct CalcSqlNode
   vector<unique_ptr<Expression>> expressions;  ///< calc clause
 };
 
+typedef vector<Value> RawTuple;
+
 /**
  * @brief 描述一个insert语句
  * @ingroup SQLParser
@@ -111,7 +113,8 @@ struct CalcSqlNode
 struct InsertSqlNode
 {
   string        relation_name;  ///< Relation to insert into
-  vector<Value> values;         ///< 要插入的值
+  // vector<Value> values;      ///< 要插入的值
+  vector<RawTuple> tuples;         ///< 要插入的行
 };
 
 /**
