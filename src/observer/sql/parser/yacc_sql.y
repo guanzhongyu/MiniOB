@@ -95,6 +95,8 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
         INTO
         VALUES
         FROM
+        INNER
+        JOIN
         WHERE
         AND
         SET
@@ -138,8 +140,11 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
   int                                        number;
   float                                      floats;
   // added for insert
-  RawTuple *                                    raw_tuple;
-  vector<RawTuple> *                            raw_tuple_list;
+  RawTuple *                                 raw_tuple;
+  vector<RawTuple> *                         raw_tuple_list;
+  // added for join-tables
+  JoinSqlNode *                              join_node;
+  vector<JoinSqlNode> *                      join_list;
 }
 
 %destructor { delete $$; } <condition>
@@ -156,6 +161,9 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
 // added for insert
 %destructor { delete $$; } <raw_tuple>
 %destructor { delete $$; } <raw_tuple_list>
+// added for join-tables
+%destructor { delete $$; } <join_node>
+%destructor { delete $$; } <join_list>
 
 %token <number> NUMBER
 %token <floats> FLOAT
@@ -211,8 +219,11 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
 // commands should be a list but I use a single command instead
 %type <sql_node>            commands
 // added for insert
-%type <raw_tuple>               raw_tuple
-%type <raw_tuple_list>          raw_tuple_list
+%type <raw_tuple>           raw_tuple
+%type <raw_tuple_list>      raw_tuple_list
+// added for join-tables
+%type <join_node>           join_node
+%type <join_list>           join_list
 
 %left '+' '-'
 %left '*' '/'
@@ -543,7 +554,54 @@ select_stmt:        /*  select 语句的语法解析树*/
         delete $6;
       }
     }
+    | SELECT expression_list FROM relation join_list where group_by
+    {
+      $$ = new ParsedSqlNode(SCF_SELECT);
+      if ($2 != nullptr) {
+        $$->selection.expressions.swap(*$2);
+        delete $2;
+      }
+      $$->selection.relations.emplace_back($4);
+      if ($5 != nullptr) {
+        $$->selection.joins.swap(*$5);
+        delete $5;
+      }
+      if ($6 != nullptr) {
+        $$->selection.conditions.swap(*$6);
+        delete $6;
+      }
+      if ($7 != nullptr) {
+        $$->selection.group_by.swap(*$7);
+        delete $7;
+      }
+    }
     ;
+join_list:
+    join_node 
+    {
+      $$ = new vector<JoinSqlNode>;
+      $$->emplace_back(*$1);
+      delete $1;
+    }
+    | join_list join_node
+    {
+      $$ = $1;
+      $$->emplace_back(*$2);
+      delete $2;
+    }
+    ;
+join_node:
+    INNER JOIN relation ON condition_list
+    {
+      $$ = new JoinSqlNode;
+      $$->relation = $3;
+      if ($5 != nullptr) {
+        $$->conditions.swap(*$5);
+        delete $5;
+      }
+    }
+    ;
+
 calc_stmt:
     CALC expression_list
     {

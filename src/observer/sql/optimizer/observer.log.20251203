@@ -1,0 +1,63 @@
+[2025-12-03 16:45:12.582822 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: init@init.cpp:201] >> Output configuration 
+Begin dump configuration
+[]
+
+Finish dump configuration 
+
+[2025-12-03 16:45:12.605113 pid:3049 tid:7ffff39ff640 ctx:0 INFO: thread_func@thread_pool_executor.cpp:118] >> [ObLsmBackground] thread started
+[2025-12-03 16:45:12.614949 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:128, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.615813 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:256, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.616949 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:384, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.617802 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:512, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.618592 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:640, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.619393 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:768, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.620449 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:896, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.621370 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:1024, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.622256 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:1152, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.623059 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:1280, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.623854 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:1408, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.624651 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:1536, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.625416 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:1664, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.626163 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:1792, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.626916 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:1920, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.627673 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:2048, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.628414 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:2176, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.629329 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:2304, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.630145 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:2432, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.630937 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: extend@mem_pool.h:251] >> Extend one pool, this->size:2560, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.631137 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: init@mem_pool.h:197] >> Extend one pool, this->size:2560, item_num_per_pool:128, this->name:BufPool.
+[2025-12-03 16:45:12.631310 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: BufferPoolManager@disk_buffer_pool.cpp:775] >> buffer pool manager init with memory size 20971520, page num: 2560, pool num: 20
+[2025-12-03 16:45:12.638171 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: load_pages@double_write_buffer.cpp:288] >> double write buffer load pages done. page num=0
+[2025-12-03 16:45:12.638867 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: init_meta@db.cpp:361] >> Db meta file not exist. db=sys, file=miniob/db/sys/sys.db
+[2025-12-03 16:45:12.640792 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: open_all_tables@db.cpp:271] >> All table have been opened. num=0
+[2025-12-03 16:45:12.652893 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: recover@db.cpp:352] >> Successfully recover db. db=sys checkpoint_lsn=0
+[2025-12-03 16:45:12.653398 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: init@default_handler.cpp:67] >> Default handler init with miniob success
+[2025-12-03 16:45:12.653827 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: init@init.cpp:216] >> Successfully init utility
+[2025-12-03 16:45:12.654196 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: start_tcp_server@server.cpp:192] >> Listen on port 6789
+[2025-12-03 16:45:12.654466 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: start_tcp_server@server.cpp:195] >> Observer start success
+[2025-12-03 16:45:30.426073 pid:3049 tid:7ffff706b7c0 ctx:0 INFO: accept@server.cpp:127] >> Accepted connection from 127.0.0.1:27339
+
+[2025-12-03 16:45:30.427265 pid:3049 tid:7ffff1d72640 ctx:0 INFO: operator()@one_thread_per_connection_thread_handler.cpp:70] >> worker thread start. communicator = 0x60b000000880
+[2025-12-03 16:45:37.811345 pid:3049 tid:7ffff1d72640 ctx:0 INFO: read_event@plain_communicator.cpp:89] >> receive command(size=36): create table t1(id int, name char);
+[2025-12-03 16:45:37.825445 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: create@table.cpp:58] >> Begin to create table miniob/db/sys:t1
+[2025-12-03 16:45:37.826724 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: init@field_meta.cpp:57] >> Init a field with name=id
+[2025-12-03 16:45:37.826901 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: init@field_meta.cpp:57] >> Init a field with name=name
+[2025-12-03 16:45:37.827058 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: init@table_meta.cpp:103] >> Sussessfully initialized table meta. table id=0, name=t1
+[2025-12-03 16:45:37.830529 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: create_file@disk_buffer_pool.cpp:837] >> Successfully create miniob/db/sys/t1.data.
+[2025-12-03 16:45:37.831188 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: open_file@disk_buffer_pool.cpp:236] >> Successfully open buffer pool file miniob/db/sys/t1.data.
+[2025-12-03 16:45:37.831663 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: open_file@disk_buffer_pool.cpp:274] >> Successfully open miniob/db/sys/t1.data. file_desc=10, hdr_frame=0x7ffff30f9808, file header=pageCount:1, allocatedCount:1
+[2025-12-03 16:45:37.831930 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: init_free_pages@record_manager.cpp:564] >> record file handler init free pages done. free page num=0, rc=SUCCESS
+[2025-12-03 16:45:37.832096 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: init@record_manager.cpp:523] >> open record file handle done. rc=SUCCESS
+[2025-12-03 16:45:37.832270 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: create@table.cpp:124] >> Successfully create table miniob/db/sys:t1
+[2025-12-03 16:45:37.832451 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: create_table@db.cpp:175] >> Create table success. table name=t1, table_id:0
+[2025-12-03 16:45:37.833168 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: sync@heap_table_engine.cpp:266] >> Sync table over. table=t1
+[2025-12-03 16:45:37.833329 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: sync@db.cpp:295] >> Successfully sync table db:sys, table:t1.
+[2025-12-03 16:45:37.838564 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: sync@db.cpp:300] >> double write buffer flush pages ret=SUCCESS
+[2025-12-03 16:45:37.841429 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: flush_meta@db.cpp:433] >> Successfully write db meta file. db=sys, file=miniob/db/sys/sys.db.tmp, check_point_lsn=0
+[2025-12-03 16:45:37.841695 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: sync@db.cpp:319] >> Successfully sync db. db=sys
+[2025-12-03 16:45:37.841870 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: execute@command_executor.cpp:106] >> sync db after ddl. rc=0
+[2025-12-03 16:45:37.842136 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: handle_event@sql_task_handler.cpp:46] >> write result return SUCCESS
+[2025-12-03 16:46:15.488051 pid:3049 tid:7ffff1d72640 ctx:0 INFO: read_event@plain_communicator.cpp:89] >> receive command(size=62): insert into t1 values(1,'a'),(2,'b'),(3,'C'),(4,'d'),(5,'e');
+[2025-12-03 16:46:15.491629 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: allocate_page@disk_buffer_pool.cpp:408] >> allocate new page by extending bufferpool. buffer_pool_id=1, pageNum=1, pin=1
+[2025-12-03 16:46:15.492715 pid:3049 tid:7ffff1d72640 ctx:6040000003d0 INFO: handle_event@sql_task_handler.cpp:46] >> write result return SUCCESS
+[2025-12-03 16:46:26.321757 pid:3049 tid:7ffff1d72640 ctx:0 INFO: read_event@plain_communicator.cpp:89] >> receive command(size=47): select * from t1 inner join t2 on t1.id=t2.id;

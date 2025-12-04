@@ -19,6 +19,7 @@ See the Mulan PSL v2 for more details. */
 #include "storage/db/db.h"
 #include "storage/table/table.h"
 #include "sql/parser/expression_binder.h"
+#include "sql/stmt/join_stmt.h"
 
 using namespace std;
 using namespace common;
@@ -60,11 +61,29 @@ RC SelectStmt::create(Db *db, SelectSqlNode &select_sql, Stmt *&stmt)
     tables.push_back(table);
     table_map.insert({table_name, table});
   }
+  // collect tables in `join` statements（join实际上也是from子句的一部分）
+  // 有join的情况，from的table只会有一个（在语法分析时规定）
+  for (size_t i = 0; i < select_sql.joins.size(); i++) {
+    const char *table_name = select_sql.joins[i].relation.c_str();
+    if (nullptr == table_name) {
+      LOG_WARN("invalid argument. join relation name is null. index=%d", i);
+      return RC::INVALID_ARGUMENT;
+    }
+
+    Table *table = db->find_table(table_name);
+    if (nullptr == table) {
+      LOG_WARN("no such table. db=%s, table_name=%s", db->name(), table_name);
+      return RC::SCHEMA_TABLE_NOT_EXIST;
+    }
+    tables.push_back(table);
+    table_map.insert({table_name, table});;
+  }
 
   // collect query fields in `select` statement
   vector<unique_ptr<Expression>> bound_expressions;
   ExpressionBinder expression_binder(binder_context);
   
+  // 将每个抽象表达式expression添加到bound_expressions中（不同类型的expression的bind操作不同）
   for (unique_ptr<Expression> &expression : select_sql.expressions) {
     RC rc = expression_binder.bind_expression(expression, bound_expressions);
     if (OB_FAIL(rc)) {
@@ -73,6 +92,19 @@ RC SelectStmt::create(Db *db, SelectSqlNode &select_sql, Stmt *&stmt)
     }
   }
 
+  // 处理join
+  vector<JoinStmt *> join_stmts;
+  for (size_t i = 0; i < select_sql.joins.size(); i++) {
+    JoinStmt *join_stmt = nullptr;
+    RC rc = JoinStmt::create(db, tables[0], &table_map, select_sql.joins[i], join_stmt);
+    if (rc != RC::SUCCESS) {
+      LOG_WARN("failed to create join stmt. rc=%s, join stmt id is %d", strrc(rc), i);
+      return rc;
+    }
+    join_stmts.push_back(join_stmt);
+  }
+
+  // collect group by expressions
   vector<unique_ptr<Expression>> group_by_expressions;
   for (unique_ptr<Expression> &expression : select_sql.group_by) {
     RC rc = expression_binder.bind_expression(expression, group_by_expressions);
@@ -107,6 +139,7 @@ RC SelectStmt::create(Db *db, SelectSqlNode &select_sql, Stmt *&stmt)
   select_stmt->query_expressions_.swap(bound_expressions);
   select_stmt->filter_stmt_ = filter_stmt;
   select_stmt->group_by_.swap(group_by_expressions);
+  select_stmt->join_stmts_.swap(join_stmts);
   stmt                      = select_stmt;
   return RC::SUCCESS;
 }

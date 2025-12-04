@@ -22,6 +22,7 @@ class FieldMeta;
 class FilterStmt;
 class Db;
 class Table;
+class JoinStmt;
 
 /**
  * @brief 表示select语句
@@ -41,13 +42,16 @@ public:
 public:
   const vector<Table *> &tables() const { return tables_; }
   FilterStmt            *filter_stmt() const { return filter_stmt_; }
+  
+  vector<JoinStmt *>    &join_stmts() { return join_stmts_; }
 
   vector<unique_ptr<Expression>> &query_expressions() { return query_expressions_; }
   vector<unique_ptr<Expression>> &group_by() { return group_by_; }
 
 private:
   vector<unique_ptr<Expression>> query_expressions_;
-  vector<Table *>                tables_;
+  vector<Table *>                tables_;       // from子句中的表
   FilterStmt                    *filter_stmt_ = nullptr;
-  vector<unique_ptr<Expression>> group_by_;
+  vector<unique_ptr<Expression>> group_by_;     // group by子句中的表达式
+  vector<JoinStmt *>             join_stmts_;   // join子句中的连接语句
 };
