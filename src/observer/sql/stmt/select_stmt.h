@@ -49,9 +49,9 @@ public:
   vector<unique_ptr<Expression>> &group_by() { return group_by_; }
 
 private:
-  vector<unique_ptr<Expression>> query_expressions_;
-  vector<Table *>                tables_;       // from子句中的表
-  FilterStmt                    *filter_stmt_ = nullptr;
-  vector<unique_ptr<Expression>> group_by_;     // group by子句中的表达式
-  vector<JoinStmt *>             join_stmts_;   // join子句中的连接语句
+  vector<unique_ptr<Expression>> query_expressions_;      // select子句中的表达式
+  vector<Table *>                tables_;                 // from子句中的表
+  FilterStmt                    *filter_stmt_ = nullptr;  // where子句中的过滤语句
+  vector<unique_ptr<Expression>> group_by_;               // group by子句中的表达式
+  vector<JoinStmt *>             join_stmts_;             // join子句中的连接语句
 };

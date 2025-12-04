@@ -62,7 +62,7 @@ RC SelectStmt::create(Db *db, SelectSqlNode &select_sql, Stmt *&stmt)
     table_map.insert({table_name, table});
   }
   // collect tables in `join` statements（join实际上也是from子句的一部分）
-  // 有join的情况，from的table只会有一个（在语法分析时规定）
+  // 有join的情况，sql语句中from后的table只会有一个（在语法分析时规定）
   for (size_t i = 0; i < select_sql.joins.size(); i++) {
     const char *table_name = select_sql.joins[i].relation.c_str();
     if (nullptr == table_name) {
@@ -75,6 +75,7 @@ RC SelectStmt::create(Db *db, SelectSqlNode &select_sql, Stmt *&stmt)
       LOG_WARN("no such table. db=%s, table_name=%s", db->name(), table_name);
       return RC::SCHEMA_TABLE_NOT_EXIST;
     }
+    binder_context.add_table(table);  // 将join表加入绑定上下文，使SELECT表达式（如*）能访问到join表的字段
     tables.push_back(table);
     table_map.insert({table_name, table});;
   }
@@ -92,18 +93,6 @@ RC SelectStmt::create(Db *db, SelectSqlNode &select_sql, Stmt *&stmt)
     }
   }
 
-  // 处理join
-  vector<JoinStmt *> join_stmts;
-  for (size_t i = 0; i < select_sql.joins.size(); i++) {
-    JoinStmt *join_stmt = nullptr;
-    RC rc = JoinStmt::create(db, tables[0], &table_map, select_sql.joins[i], join_stmt);
-    if (rc != RC::SUCCESS) {
-      LOG_WARN("failed to create join stmt. rc=%s, join stmt id is %d", strrc(rc), i);
-      return rc;
-    }
-    join_stmts.push_back(join_stmt);
-  }
-
   // collect group by expressions
   vector<unique_ptr<Expression>> group_by_expressions;
   for (unique_ptr<Expression> &expression : select_sql.group_by) {
@@ -114,7 +103,7 @@ RC SelectStmt::create(Db *db, SelectSqlNode &select_sql, Stmt *&stmt)
     }
   }
 
-  Table *default_table = nullptr;
+  Table *default_table = nullptr; // 默认表（没有指定表名时使用）（一般情况ConditionSqlNode内会记录左、右表名）
   if (tables.size() == 1) {
     default_table = tables[0];
   }
@@ -130,6 +119,18 @@ RC SelectStmt::create(Db *db, SelectSqlNode &select_sql, Stmt *&stmt)
   if (rc != RC::SUCCESS) {
     LOG_WARN("cannot construct filter stmt");
     return rc;
+  }
+
+  // 处理join
+  vector<JoinStmt *> join_stmts;
+  for (size_t i = 0; i < select_sql.joins.size(); i++) {
+    JoinStmt *join_stmt = nullptr;
+    RC rc = JoinStmt::create(db, default_table, &table_map, select_sql.joins[i], join_stmt);
+    if (rc != RC::SUCCESS) {
+      LOG_WARN("failed to create join stmt. rc=%s, join stmt id is %d", strrc(rc), i);
+      return rc;
+    }
+    join_stmts.push_back(join_stmt);
   }
 
   // everything alright
