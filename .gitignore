@@ -34,6 +34,7 @@ src/observer/sql/parser/yacc_sql.hpp
 # 忽略miniob下的db数据目录（包含所有子文件/子目录）
 src/observer/sql/optimizer/miniob/db/
 src/observer/sql/parser/miniob/db/
+src/observer/sql/stmt/miniob/db/
 
 # 忽略observer的日志文件（匹配任意日期后缀的log）
 src/observer/sql/**/observer.log.*
