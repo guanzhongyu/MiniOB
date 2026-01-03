@@ -35,3 +35,38 @@ public:
   RC accumulate(const Value &value) override;
   RC evaluate(Value &result) override;
 };
+
+// COUNT 聚合函数：每输入一个值，累加 1
+class CountAggregator : public Aggregator
+{
+public:
+  CountAggregator() { value_.set_int(0); }  // 初始值为 0
+  RC accumulate(const Value &value) override;
+  RC evaluate(Value &result) override;
+};
+
+// AVG 聚合函数：计算平均值 = SUM / COUNT
+class AvgAggregator : public Aggregator
+{
+public:
+  AvgAggregator() { count_ = 0; }
+  RC accumulate(const Value &value) override;
+  RC evaluate(Value &result) override;
+
+private:
+  long count_;
+};
+
+class MaxAggregator : public Aggregator
+{
+public:
+  RC accumulate(const Value &value) override;
+  RC evaluate(Value &result) override;
+};
+
+class MinAggregator : public Aggregator
+{
+public:
+  RC accumulate(const Value &value) override;
+  RC evaluate(Value &result) override;
+};
