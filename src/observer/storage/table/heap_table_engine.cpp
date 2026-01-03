@@ -138,8 +138,13 @@ RC HeapTableEngine::create_index(Trx *trx, const FieldMeta *field_meta, const ch
   }
 
   // 创建索引相关数据
-  BplusTreeIndex *index      = new BplusTreeIndex();
-  string          index_file = table_index_file(db_->path().c_str(), table_meta_->name(), index_name);
+  BplusTreeIndex *index = new BplusTreeIndex();
+  index->set_unique(new_index_meta.is_unique());
+
+  LOG_INFO("Creating B+Tree index '%s' on table '%s', unique=%d",
+         index_name, table_meta_->name(), index->is_unique());
+
+  string index_file = table_index_file(db_->path().c_str(), table_meta_->name(), index_name);
 
   rc = index->create(table_, index_file.c_str(), new_index_meta, *field_meta);
   if (rc != RC::SUCCESS) {
@@ -160,6 +165,10 @@ RC HeapTableEngine::create_index(Trx *trx, const FieldMeta *field_meta, const ch
   Record record;
   while (OB_SUCC(rc = scanner->next(record))) {
     rc = index->insert_entry(record.data(), &record.rid());
+
+    LOG_WARN("Duplicate key found for unique index: table=%s, index=%s, key=%s",
+                 table_meta_->name(), index_name, record.data());
+
     if (rc == RC::RECORD_DUPLICATE_KEY) {
       if (unique) {
         LOG_WARN("duplicate key found while creating unique index. table=%s, index=%s",
@@ -192,7 +201,12 @@ RC HeapTableEngine::create_index(Trx *trx, const FieldMeta *field_meta, const ch
   delete scanner;
   LOG_INFO("inserted all records into new index. table=%s, index=%s", table_meta_->name(), index_name);
 
-  indexes_.push_back(index);
+  indexes_.push_back(index);    // 新的索引加入内存管理
+
+  for (size_t i = 0; i < indexes_.size(); ++i) {
+    Index *idx = indexes_[i];
+    LOG_INFO("  Index[%zu]: UNIQUE=%d", i, idx->is_unique());
+  }
 
   /// 接下来将这个索引放到表的元数据中
   TableMeta new_table_meta(*table_meta_);
@@ -239,9 +253,31 @@ RC HeapTableEngine::insert_entry_of_indexes(const char *record, const RID &rid)
 {
   RC rc = RC::SUCCESS;
   for (Index *index : indexes_) {
+
+    LOG_INFO("Processing index: UNIQUE=%d, field_offset=%d, field_len=%d",
+             index->is_unique(),
+             index->field_meta().offset(),
+             index->field_meta().len());
+
+    // 检查 UNIQUE 索引
+    if (index->is_unique()) {
+      std::list<RID> rids;
+      rc = index->get_entry(record + index->field_meta().offset(), index->field_meta().len(), rids);
+      if (rc != RC::SUCCESS) {
+        return rc;
+      }
+      if (!rids.empty()) {
+        LOG_WARN("Duplicate key detected, insert aborted");
+        return RC::RECORD_DUPLICATE_KEY;
+      }
+    }
+    // 插入索引项
     rc = index->insert_entry(record, &rid);
     if (rc != RC::SUCCESS) {
+      LOG_ERROR("insert_entry failed, rc=%d", rc);
       break;
+    } else {
+      LOG_INFO("insert_entry succeeded");
     }
   }
   return rc;

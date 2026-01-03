@@ -24,11 +24,16 @@ RC CreateIndexExecutor::execute(SQLStageEvent *sql_event)
 {
   Stmt    *stmt    = sql_event->stmt();
   Session *session = sql_event->session_event()->session();
+
   ASSERT(stmt->type() == StmtType::CREATE_INDEX,
       "create index executor can not run this command: %d",
       static_cast<int>(stmt->type()));
 
   CreateIndexStmt *create_index_stmt = static_cast<CreateIndexStmt *>(stmt);
+
+  LOG_INFO("Executing CREATE INDEX: index='%s', is_unique=%s",
+             create_index_stmt->index_name().c_str(),
+             create_index_stmt->is_unique() ? "true" : "false");
 
   Trx   *trx   = session->current_trx();
   Table *table = create_index_stmt->table();

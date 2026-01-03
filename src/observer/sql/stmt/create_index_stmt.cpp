@@ -53,6 +53,9 @@ RC CreateIndexStmt::create(Db *db, const CreateIndexSqlNode &create_index, Stmt 
     return RC::SCHEMA_INDEX_NAME_REPEAT;
   }
 
-  stmt = new CreateIndexStmt(table, field_meta, create_index.index_name);
+  stmt = new CreateIndexStmt(table, field_meta, create_index.index_name, create_index.is_unique);
+
+  LOG_INFO("is_unique = %s", create_index.is_unique ? "true" : "false");
+
   return RC::SUCCESS;
 }

@@ -62,6 +62,15 @@ public:
   virtual RC insert_entry(const char *record, const RID *rid) = 0;
 
   /**
+   * @brief 查询指定记录对应的索引项
+   *
+   * @param record 要查询的记录，假设记录是定长的
+   * @param key_len record 的长度
+   * @param[out] rids 返回所有匹配记录的位置
+   */
+  virtual RC get_entry(const char *record, int key_len, std::list<RID> &rids) = 0;
+
+  /**
    * @brief 删除一条数据
    *
    * @param record 删除的记录，当前假设记录是定长的
@@ -88,12 +97,18 @@ public:
    */
   virtual RC sync() = 0;
 
+  void             set_unique(bool unique) { unique_ = unique; }
+  bool             is_unique() const { return unique_; }
+  const FieldMeta &field_meta() const { return field_meta_; }
+
 protected:
   RC init(const IndexMeta &index_meta, const FieldMeta &field_meta);
 
 protected:
   IndexMeta index_meta_;  ///< 索引的元数据
   FieldMeta field_meta_;  ///< 当前实现仅考虑一个字段的索引
+
+  bool unique_ = false;
 };
 
 /**
