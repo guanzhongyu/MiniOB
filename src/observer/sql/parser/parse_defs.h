@@ -82,8 +82,8 @@ struct ConditionSqlNode
  */
 struct JoinSqlNode
 {
-  string                   relation;        ///< join的表(右边)
-  vector<ConditionSqlNode> conditions;      ///< join条件(on)
+  string                   relation;    ///< join的表(右边)
+  vector<ConditionSqlNode> conditions;  ///< join条件(on)
 };
 
 /**
@@ -124,9 +124,9 @@ typedef vector<Value> RawTuple;
  */
 struct InsertSqlNode
 {
-  string        relation_name;  ///< Relation to insert into
+  string relation_name;  ///< Relation to insert into
   // vector<Value> values;      ///< 要插入的值
-  vector<RawTuple> tuples;         ///< 要插入的行
+  vector<RawTuple> tuples;  ///< 要插入的行
 };
 
 /**
@@ -204,9 +204,10 @@ struct AnalyzeTableSqlNode
  */
 struct CreateIndexSqlNode
 {
-  string index_name;      ///< Index name
-  string relation_name;   ///< Relation name
-  string attribute_name;  ///< Attribute name
+  string index_name;         ///< Index name
+  string relation_name;      ///< Relation name
+  string attribute_name;     ///< Attribute name
+  bool   is_unique = false;  ///< 是否是唯一索引
 };
 
 /**

@@ -94,16 +94,20 @@ RC PlainCommunicator::read_event(SessionEvent *&event)
 
 RC PlainCommunicator::write_state(SessionEvent *event, bool &need_disconnect)
 {
-  SqlResult    *sql_result   = event->sql_result();
-  const int     buf_size     = 2048;
-  char         *buf          = new char[buf_size];
-  const string &state_string = sql_result->state_string();
-  if (state_string.empty()) {
+  SqlResult *sql_result = event->sql_result();
+  const int  buf_size   = 2048;
+  char      *buf        = new char[buf_size];
+  // const string &state_string = sql_result->state_string();
+  /*if (state_string.empty()) {
     const char *result = RC::SUCCESS == sql_result->return_code() ? "SUCCESS" : "FAILURE";
     snprintf(buf, buf_size, "%s\n", result);
   } else {
-    // snprintf(buf, buf_size, "%s > %s\n", strrc(sql_result->return_code()), state_string.c_str());
-    snprintf(buf, buf_size, "FAILURE");
+    snprintf(buf, buf_size, "%s > %s\n", strrc(sql_result->return_code()), state_string.c_str());
+  }*/
+  if (sql_result->return_code() == RC::SUCCESS) {
+    snprintf(buf, buf_size, "SUCCESS\n");
+  } else {
+    snprintf(buf, buf_size, "FAILURE\n");
   }
 
   RC rc = writer_->writen(buf, strlen(buf));

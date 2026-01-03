@@ -146,6 +146,8 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
   // added for join-tables
   JoinSqlNode *                              join_node;
   vector<JoinSqlNode> *                      join_list;
+
+  bool                                       unique;
 }
 
 %destructor { delete $$; } <condition>
@@ -195,6 +197,9 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
 %type <expression_list>     group_by
 %type <cstring>             fields_terminated_by
 %type <cstring>             enclosed_by
+
+%type <unique>              opt_unique
+
 %type <sql_node>            calc_stmt
 %type <sql_node>            select_stmt
 %type <sql_node>            insert_stmt
@@ -324,14 +329,20 @@ desc_table_stmt:
     ;
 
 create_index_stmt:    /*create index 语句的语法解析树*/
-    CREATE INDEX ID ON ID LBRACE ID RBRACE
+    CREATE opt_unique INDEX ID ON ID LBRACE ID RBRACE
     {
       $$ = new ParsedSqlNode(SCF_CREATE_INDEX);
       CreateIndexSqlNode &create_index = $$->create_index;
-      create_index.index_name = $3;
-      create_index.relation_name = $5;
-      create_index.attribute_name = $7;
+      create_index.is_unique = $2;      /* $2 来自 opt_unique */
+      create_index.index_name = $4;
+      create_index.relation_name = $6;
+      create_index.attribute_name = $8;
     }
+    ;
+
+opt_unique:
+    UNIQUE { $$ = true; }
+    | /* empty */ { $$ = false; }
     ;
 
 drop_index_stmt:      /*drop index 语句的语法解析树*/
