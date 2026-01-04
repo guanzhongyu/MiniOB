@@ -18,6 +18,7 @@ enum class AttrType
 {
   UNDEFINED,
   CHARS,     ///< 字符串类型
+  TEXT,      ///< 超长数据类型（固定4096字节，当做字符串实现）
   INTS,      ///< 整数类型(4字节)
   FLOATS,    ///< 浮点数类型(4字节)
   VECTORS,   ///< 向量类型
