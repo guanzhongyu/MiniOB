@@ -40,3 +40,8 @@ src/observer/common/miniob/db/
 # 忽略observer的日志文件（匹配任意日期后缀的log）
 src/observer/sql/**/observer.log.*
 src/observer/common/observer.log.*
+
+# 匹配任意目录下的 observer 目录（含子目录）中的 observer.log.*
+**/observer/**/observer.log.*
+# 屏蔽 miniob/db 目录下所有数据库文件
+**/miniob/db/**
