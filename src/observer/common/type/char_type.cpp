@@ -33,8 +33,9 @@ RC CharType::cast_to(const Value &val, AttrType type, Value &result) const
 
     case AttrType::TEXT: {
       // CHARS -> TEXT
-      result.set_type(AttrType::TEXT);
       result.set_string(val.get_string().c_str());
+      // set_string默认把类型设置为CHARS，这里需要改回TEXT
+      result.set_type(AttrType::TEXT);
       break;
     }
 
@@ -46,7 +47,8 @@ RC CharType::cast_to(const Value &val, AttrType type, Value &result) const
 int CharType::cast_cost(AttrType type)
 {
   if (type == AttrType::CHARS) {
-    return 0;
+    // 只允许CHARS->TEXT, 设置TEXT->CHARS的代价为最大
+    return INT32_MAX;
   }
   if (type == AttrType::TEXT) {
     return 0;
@@ -57,7 +59,14 @@ int CharType::cast_cost(AttrType type)
 RC CharType::to_string(const Value &val, string &result) const
 {
   stringstream ss;
-  ss << val.value_.pointer_value_;
+  if(val.attr_type() == AttrType::CHARS || val.attr_type() == AttrType::TEXT) {
+    if(val.value_.pointer_value_ != nullptr) {
+      // 防止數據被截斷
+      ss.write(val.value_.pointer_value_, val.length());
+    }
+  } else {
+    ss << val.value_.pointer_value_;
+  }
   result = ss.str();
   return RC::SUCCESS;
 }

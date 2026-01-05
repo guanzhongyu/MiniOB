@@ -116,7 +116,10 @@ void Value::reset()
 void Value::set_data(char *data, int length)
 {
   switch (attr_type_) {
-    case AttrType::TEXT:
+    case AttrType::TEXT: {
+      set_string(data, length);
+      attr_type_ = AttrType::TEXT;
+    } break;
     case AttrType::CHARS: {
       set_string(data, length);
     } break;
@@ -225,10 +228,6 @@ void Value::set_string_from_other(const Value &other)
 {
   ASSERT(attr_type_ == AttrType::CHARS || attr_type_ == AttrType::TEXT, "attr type is not CHARS/TEXT");
   if (own_data_ && other.value_.pointer_value_ != nullptr && length_ != 0) {
-    // 释放原有内存
-    if (this->value_.pointer_value_ != nullptr) {
-      delete[] this->value_.pointer_value_;
-    }
     // 调用set_string_from_other前，this和other的类型一样，length也一样，故可直接复制
     this->value_.pointer_value_ = new char[this->length_ + 1];
     memcpy(this->value_.pointer_value_, other.value_.pointer_value_, this->length_);
