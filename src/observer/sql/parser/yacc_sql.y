@@ -90,6 +90,7 @@ UnboundAggregateExpr *create_aggregate_expression(const char *aggregate_name,
         TEXT_T
         FLOAT_T
         VECTOR_T
+        DATE_T
         UNIQUE
         HELP
         EXIT
@@ -419,6 +420,7 @@ type:
     | TEXT_T   { $$ = static_cast<int>(AttrType::TEXT); }
     | FLOAT_T  { $$ = static_cast<int>(AttrType::FLOATS); }
     | VECTOR_T { $$ = static_cast<int>(AttrType::VECTORS); }
+    | DATE_T   { $$ = static_cast<int>(AttrType::DATES); }
     ;
 primary_key:
     /* empty */

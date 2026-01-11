@@ -12,6 +12,7 @@ See the Mulan PSL v2 for more details. */
 #include "common/log/log.h"
 #include "common/type/char_type.h"
 #include "common/value.h"
+#include "common/type/date_type.h"
 
 int CharType::compare(const Value &left, const Value &right) const
 {
@@ -30,6 +31,18 @@ RC CharType::set_value_from_str(Value &val, const string &data) const
 RC CharType::cast_to(const Value &val, AttrType type, Value &result) const
 {
   switch (type) {
+
+    case AttrType::DATES: {
+      // 从字符串转换到DATE类型
+      int date_val = 0;
+      RC rc = DateType::str_to_date(val.get_string(), date_val);
+      if (rc != RC::SUCCESS) {
+        return rc;
+      }
+      result.set_type(AttrType::DATES);
+      result.set_data((char *)&date_val, sizeof(date_val));
+      return RC::SUCCESS;
+    }
 
     case AttrType::TEXT: {
       // CHARS -> TEXT
@@ -51,6 +64,9 @@ int CharType::cast_cost(AttrType type)
     return INT32_MAX;
   }
   if (type == AttrType::TEXT) {
+    return 0;
+  }
+  if (type == AttrType::DATES) {
     return 0;
   }
   return INT32_MAX;
