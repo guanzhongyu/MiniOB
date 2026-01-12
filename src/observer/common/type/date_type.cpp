@@ -69,7 +69,12 @@ string DateType::date_to_str(int date_val)
   int day = date_val % 100;
 
   stringstream ss;
-  ss << year << "-" << month << "-" << day;
+  // 输出年份（天然4位，无需处理）
+  ss << year << "-";
+  // 设置填充字符为0，宽度为2，确保月份是两位（不足补0）
+  ss << std::setfill('0') << std::setw(2) << month << "-";
+  // 同样设置宽度为2，确保日期是两位（不足补0）
+  ss << std::setw(2) << day;
   return ss.str();
 }
 

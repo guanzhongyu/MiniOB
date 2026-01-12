@@ -12,6 +12,8 @@ See the Mulan PSL v2 for more details. */
 
 #include <sstream>
 
+#include <iomanip>  // for std::setfill and std::setw（date中，用于date_to_str）
+
 #include "common/lang/exception.h"
 
 using std::istringstream;
