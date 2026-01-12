@@ -45,3 +45,5 @@ src/observer/common/observer.log.*
 **/observer/**/observer.log.*
 # 屏蔽 miniob/db 目录下所有数据库文件
 **/miniob/db/**
+
+**/common/**/observer.log.*
