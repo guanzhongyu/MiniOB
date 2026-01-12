@@ -80,7 +80,7 @@ RC UpdateExecutor::execute(SQLStageEvent *sql_event)
     char *field_data = new_record.data() + field_meta->offset();
 
     size_t copy_len = field_meta->len();
-    if (field_meta->type() == AttrType::CHARS) {
+    if (field_meta->type() == AttrType::CHARS || field_meta->type() == AttrType::TEXT) {
       const size_t data_len = new_value.length();
       if (copy_len > data_len) {
         copy_len = data_len + 1;

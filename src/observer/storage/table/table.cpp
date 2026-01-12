@@ -298,6 +298,7 @@ RC Table::set_value_to_record(char *record_data, const Value &value, const Field
 
   // 根据字段的实际类型（FieldMeta）进行分类处理
   switch (field->type()) {
+    case AttrType::TEXT:
     case AttrType::CHARS: {
       // 针对字符串类型的特殊逻辑：处理截断和 \0 终止符
       size_t       copy_len = field->len();
