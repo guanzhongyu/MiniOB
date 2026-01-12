@@ -12,10 +12,12 @@ See the Mulan PSL v2 for more details. */
 #include "common/log/log.h"
 #include "common/type/char_type.h"
 #include "common/value.h"
+#include "common/type/date_type.h"
 
 int CharType::compare(const Value &left, const Value &right) const
 {
-  ASSERT(left.attr_type() == AttrType::CHARS && right.attr_type() == AttrType::CHARS, "invalid type");
+  ASSERT((left.attr_type() == AttrType::CHARS || left.attr_type() == AttrType::TEXT) &&
+   (right.attr_type() == AttrType::CHARS || right.attr_type() == AttrType::TEXT), "invalid type");
   return common::compare_string(
       (void *)left.value_.pointer_value_, left.length_, (void *)right.value_.pointer_value_, right.length_);
 }
@@ -29,6 +31,27 @@ RC CharType::set_value_from_str(Value &val, const string &data) const
 RC CharType::cast_to(const Value &val, AttrType type, Value &result) const
 {
   switch (type) {
+
+    case AttrType::DATES: {
+      // 从字符串转换到DATE类型
+      int date_val = 0;
+      RC rc = DateType::str_to_date(val.get_string(), date_val);
+      if (rc != RC::SUCCESS) {
+        return rc;
+      }
+      result.set_type(AttrType::DATES);
+      result.set_data((char *)&date_val, sizeof(date_val));
+      return RC::SUCCESS;
+    }
+
+    case AttrType::TEXT: {
+      // CHARS -> TEXT
+      result.set_string(val.get_string().c_str());
+      // set_string默认把类型设置为CHARS，这里需要改回TEXT
+      result.set_type(AttrType::TEXT);
+      break;
+    }
+
     default: return RC::UNIMPLEMENTED;
   }
   return RC::SUCCESS;
@@ -37,6 +60,13 @@ RC CharType::cast_to(const Value &val, AttrType type, Value &result) const
 int CharType::cast_cost(AttrType type)
 {
   if (type == AttrType::CHARS) {
+    // 只允许CHARS->TEXT, 设置TEXT->CHARS的代价为最大
+    return INT32_MAX;
+  }
+  if (type == AttrType::TEXT) {
+    return 0;
+  }
+  if (type == AttrType::DATES) {
     return 0;
   }
   return INT32_MAX;
@@ -45,7 +75,14 @@ int CharType::cast_cost(AttrType type)
 RC CharType::to_string(const Value &val, string &result) const
 {
   stringstream ss;
-  ss << val.value_.pointer_value_;
+  if(val.attr_type() == AttrType::CHARS || val.attr_type() == AttrType::TEXT) {
+    if(val.value_.pointer_value_ != nullptr) {
+      // 防止數據被截斷
+      ss.write(val.value_.pointer_value_, val.length());
+    }
+  } else {
+    ss << val.value_.pointer_value_;
+  }
   result = ss.str();
   return RC::SUCCESS;
 }

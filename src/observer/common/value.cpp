@@ -37,6 +37,7 @@ Value::Value(const Value &other)
   this->length_    = other.length_;
   this->own_data_  = other.own_data_;
   switch (this->attr_type_) {
+    case AttrType::TEXT:
     case AttrType::CHARS: {
       set_string_from_other(other);
     } break;
@@ -67,6 +68,7 @@ Value &Value::operator=(const Value &other)
   this->length_    = other.length_;
   this->own_data_  = other.own_data_;
   switch (this->attr_type_) {
+    case AttrType::TEXT:
     case AttrType::CHARS: {
       set_string_from_other(other);
     } break;
@@ -96,6 +98,7 @@ Value &Value::operator=(Value &&other)
 void Value::reset()
 {
   switch (attr_type_) {
+    case AttrType::TEXT:
     case AttrType::CHARS:
       if (own_data_ && value_.pointer_value_ != nullptr) {
         delete[] value_.pointer_value_;
@@ -113,6 +116,10 @@ void Value::reset()
 void Value::set_data(char *data, int length)
 {
   switch (attr_type_) {
+    case AttrType::TEXT: {
+      set_string(data, length);
+      attr_type_ = AttrType::TEXT;
+    } break;
     case AttrType::CHARS: {
       set_string(data, length);
     } break;
@@ -127,6 +134,10 @@ void Value::set_data(char *data, int length)
     case AttrType::BOOLEANS: {
       value_.bool_value_ = *(int *)data != 0;
       length_            = length;
+    } break;
+    case AttrType::DATES: {
+      value_.int_value_ = *(int *)data;
+      length_           = length;
     } break;
     default: {
       LOG_WARN("unknown data type: %d", attr_type_);
@@ -203,8 +214,19 @@ void Value::set_value(const Value &value)
     case AttrType::CHARS: {
       set_string(value.get_string().c_str());
     } break;
+    case AttrType::TEXT: {
+      set_string(value.get_string().c_str());
+      // set_string默认把类型设置为CHARS，这里需要改回TEXT
+      attr_type_ = AttrType::TEXT;
+    } break;
     case AttrType::BOOLEANS: {
       set_boolean(value.get_boolean());
+    } break;
+    case AttrType::DATES: {
+      reset();
+      attr_type_ = AttrType::DATES;
+      value_.int_value_ = value.value_.int_value_;
+      length_ = value.length_;
     } break;
     default: {
       ASSERT(false, "got an invalid value type");
@@ -214,8 +236,9 @@ void Value::set_value(const Value &value)
 
 void Value::set_string_from_other(const Value &other)
 {
-  ASSERT(attr_type_ == AttrType::CHARS, "attr type is not CHARS");
+  ASSERT(attr_type_ == AttrType::CHARS || attr_type_ == AttrType::TEXT, "attr type is not CHARS/TEXT");
   if (own_data_ && other.value_.pointer_value_ != nullptr && length_ != 0) {
+    // 调用set_string_from_other前，this和other的类型一样，length也一样，故可直接复制
     this->value_.pointer_value_ = new char[this->length_ + 1];
     memcpy(this->value_.pointer_value_, other.value_.pointer_value_, this->length_);
     this->value_.pointer_value_[this->length_] = '\0';
@@ -225,6 +248,7 @@ void Value::set_string_from_other(const Value &other)
 char *Value::data() const
 {
   switch (attr_type_) {
+    case AttrType::TEXT:
     case AttrType::CHARS: {
       return value_.pointer_value_;
     } break;
@@ -267,6 +291,9 @@ int Value::get_int() const
     case AttrType::BOOLEANS: {
       return (int)(value_.bool_value_);
     }
+    case AttrType::DATES: {
+      return value_.int_value_;
+    }
     default: {
       LOG_WARN("unknown data type. type=%d", attr_type_);
       return 0;
@@ -295,19 +322,22 @@ float Value::get_float() const
     case AttrType::BOOLEANS: {
       return float(value_.bool_value_);
     } break;
+    case AttrType::DATES: {
+      return float(value_.int_value_);
+    } break;
     default: {
       LOG_WARN("unknown data type. type=%d", attr_type_);
       return 0;
     }
   }
-  return 0;
+  return 0.0;
 }
 
 string Value::get_string() const { return this->to_string(); }
 
 string_t Value::get_string_t() const
 {
-  ASSERT(attr_type_ == AttrType::CHARS, "attr type is not CHARS");
+  ASSERT(attr_type_ == AttrType::CHARS || attr_type_ == AttrType::TEXT, "attr type is not CHARS/TEXT");
   return string_t(value_.pointer_value_, length_);
 }
 
@@ -341,6 +371,9 @@ bool Value::get_boolean() const
     } break;
     case AttrType::BOOLEANS: {
       return value_.bool_value_;
+    } break;
+    case AttrType::DATES: {
+      return value_.int_value_ != 0;
     } break;
     default: {
       LOG_WARN("unknown data type. type=%d", attr_type_);

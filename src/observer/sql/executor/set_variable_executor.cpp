@@ -67,7 +67,7 @@ RC SetVariableExecutor::var_value_to_boolean(const Value &var_value, bool &bool_
       bool_value = var_value.get_int() != 0;
     } else if (var_value.attr_type() == AttrType::FLOATS) {
       bool_value = var_value.get_float() != 0.0;
-    } else if (var_value.attr_type() == AttrType::CHARS) {
+    } else if (var_value.attr_type() == AttrType::CHARS || var_value.attr_type() == AttrType::TEXT) {
 
       string true_strings[] = {"true", "on", "yes", "t", "1"};
 
@@ -96,7 +96,7 @@ RC SetVariableExecutor::get_execution_mode(const Value &var_value, ExecutionMode
 {
     RC rc = RC::SUCCESS;
   
-    if (var_value.attr_type() == AttrType::CHARS) {
+    if (var_value.attr_type() == AttrType::CHARS || var_value.attr_type() == AttrType::TEXT) {
       if (strcasecmp(var_value.get_string().c_str(), "TUPLE_ITERATOR") == 0) {
         execution_mode = ExecutionMode::TUPLE_ITERATOR;
       } else if (strcasecmp(var_value.get_string().c_str(), "CHUNK_ITERATOR") == 0) {

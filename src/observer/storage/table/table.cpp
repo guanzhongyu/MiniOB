@@ -226,7 +226,24 @@ RC Table::delete_record_with_trx(const Record &record, Trx *trx)
 
 RC Table::update_record_with_trx(const Record &old_record, const Record &new_record, Trx *trx)
 {
-  return engine_->update_record_with_trx(old_record, new_record, trx);
+  // 1. 直接调用 engine 的 delete_record (这个在 HeapTableEngine 里已经实现了)
+  // 它会负责删除数据和更新索引
+  RC rc = engine_->delete_record(old_record);
+  if (rc != RC::SUCCESS) {
+    LOG_WARN("failed to delete old record during update. rc=%s", strrc(rc));
+    return rc;
+  }
+
+  // 2. 直接调用 engine 的 insert_record (这个在 HeapTableEngine 里也实现了)
+  // 注意：我们需要一个非 const 的 copy
+  Record record_to_insert = new_record;
+  rc                      = engine_->insert_record(record_to_insert);
+  if (rc != RC::SUCCESS) {
+    LOG_WARN("failed to insert new record during update. rc=%s", strrc(rc));
+    return rc;
+  }
+
+  return RC::SUCCESS;
 }
 
 RC Table::get_record(const RID &rid, Record &record) { return engine_->get_record(rid, record); }
@@ -278,14 +295,25 @@ RC Table::make_record(int value_num, const Value *values, Record &record)
 
 RC Table::set_value_to_record(char *record_data, const Value &value, const FieldMeta *field)
 {
-  size_t       copy_len = field->len();
-  const size_t data_len = value.length();
-  if (field->type() == AttrType::CHARS) {
-    if (copy_len > data_len) {
-      copy_len = data_len + 1;
-    }
+
+  // 根据字段的实际类型（FieldMeta）进行分类处理
+  switch (field->type()) {
+    case AttrType::CHARS: {
+      // 针对字符串类型的特殊逻辑：处理截断和 \0 终止符
+      size_t       copy_len = field->len();
+      const size_t data_len = value.length();
+      if (copy_len > data_len) {
+        copy_len = data_len + 1;
+      }
+      memcpy(record_data + field->offset(), value.data(), copy_len);
+    } break;
+
+    default: {
+      // 对于 INT, FLOAT 等其他类型，直接按长度进行物理拷贝
+      // 注意：这里需要确保 value.length() 与 field->len() 一致，或已完成 Cast 转换
+      memcpy(record_data + field->offset(), value.data(), field->len());
+    } break;
   }
-  memcpy(record_data + field->offset(), value.data(), copy_len);
   return RC::SUCCESS;
 }
 
