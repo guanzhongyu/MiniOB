@@ -514,6 +514,14 @@ value:
       $$ = new Value(tmp);
       free(tmp);
     }
+    | '-' NUMBER {
+      $$ = new Value((int)-$2);
+      @$ = @1;
+    }
+    | '-' FLOAT {
+      $$ = new Value((float)-$2);
+      @$ = @1;
+    }
     ;
 storage_format:
     /* empty */
