@@ -91,10 +91,10 @@ public:
    */
   virtual int cast_cost(AttrType type)
   {
-    if (type == attr_type_) {
-      return 0;
+    if (type == AttrType::INTS) {
+      return 0; // 已实现，可支持转换
     }
-    return INT32_MAX;
+    else return INT32_MAX;  // 都不支持
   }
 
   virtual RC set_value_from_str(Value &val, const string &data) const { return RC::UNSUPPORTED; }
